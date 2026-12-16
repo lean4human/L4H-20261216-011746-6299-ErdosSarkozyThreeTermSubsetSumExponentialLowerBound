@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "802e714dded2504dd3cc05876c6c7a13fe78cb56d1b2ac934adcbc6b809971fe",
-      "source": {
-        "revision": "1b29a76054f9e940d730c524142530a80de76d45",
-        "path": "README.md",
-        "sha256": "65a61113f015ff2f8013b49a462e46ef00cd3f4914ad24c75753edcdaec7fae7",
-        "authors": [
-          "Paul Erdős",
-          "András Sárközy"
-        ],
-        "locator": "Discrete Mathematics 102 (1992), Section 3, as located by Costa, arXiv:2609.06303v2, page 1. The exact three-term subquestion is stated in Bloom’s Erdős Problems, Problem 817, and explicitly attributed to Erdős and Sárközy in Costa’s version 1, page 1. Original journal page and wording are unverified.",
-        "prior_credit": "Paul Erdős and András Sárközy posed the problem with nonempty subset sums. Thomas F. Bloom’s index records the precise three-term question with the empty sum included. Simone Costa’s 2026 version 1, Corollary 1.2, answers that question negatively. His version 2, Theorem 1.1, gives a stronger upper bound for all sufficiently large sizes. Costa’s Zenodo deposit contains a Lean certificate for the qualitative negative answer."
-      },
       "reading": {
         "en": {
           "statement": "For each positive integer $n$, let $g_3(n)$ be the least positive integer $N$ for which there is an $n$-element set $A\\subseteq\\{1,\\ldots,N\\}$ whose subset sums contain no nonconstant three-term arithmetic progression.\n\nIs there a single real constant $c>0$ and a positive integer $n_0$ such that\n$$\ng_3(n)\\ge c\\,3^n\n$$\nfor every integer $n\\ge n_0$?",
@@ -36,7 +23,44 @@
           "title": "埃尔德什—萨尔克齐问题中，子集和避开三项等差数列的最小区间上端是否有以三为底的指数下界？",
           "value": "这个下界问的是，对所有充分大的集合规模，最小区间上端是否至少达到三的幂所给出尺度的固定正比例。冻结命题明确了常数必须统一选取。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "n 为零时空集允许端点零，但目标的起点为正。n 为一时最小端点为一。取 n 等于起点时仍须满足下界。三个和都相等时回避条件成立。",
+        "correspondence": {
+          "conclusion": "目标询问是否存在一个正实数 c 和一个正整数 n₀，使每个 n ≥ n₀ 的最小端点都至少为 c 乘以三的 n 次幂。",
+          "correspondence": "有限子集的和取自然数。任何满足等差等式且首尾不同的三元组都可交换两端排成严格升序。三的幂保证上端集合非空，因此自然数的下确界是实际最小值。正自然数与题面正整数的范围一致，端点转为实数后与统一实数下界比较。",
+          "definitions": "H(A) 是所有有限子集的和的值域，含空和零。g₃(n) 是包含某个 n 元合格集合的闭整数区间从 1 开始时的最小上端。等差关系由首尾之和等于中项的两倍给出。",
+          "hypotheses": "集合由互异正整数构成，基数为 n，且 n 为正整数。回避条件允许三个达成和的子集任意选取。下界只在 n 达到正整数起点后作要求，统一的实数系数严格为正。",
+          "reviewer": "site-review-is8RtGuHufF-vJVSTg6Xesb7zGZPeh_TGRNeH3a8Rgo",
+          "scope": "固定的是 Bloom 和 Costa 转述的三项正向问法。Bloom 另问一般项数的估计。Costa 第一版推论 1.2 的下极限为零已经否证正向问法。第二版定理 1.1 的上界对所有充分大的 n 成立，归一化后得到全序列极限为零。",
+          "source_statement": "Bloom 的 Erdős Problems 第 817 题正文“In particular”一句与 Costa arXiv:2609.06303v1 第 1 页都问 g₃(n) ≫ 3ⁿ。1992 年期刊论文的第 3 节由 Costa 第二版第 1 页定位，原刊具体页码和措辞待核。"
+        },
+        "dependencies": "Mathlib 提供自然数有限集合的闭区间、基数、求和、自然数下确界和到实数的强制转换。与旧的非空和口径比较时，删去一元素后把余集的任意子集和加上被删元素的值，即得到原集的非空子集和。平移保持等差关系。",
+        "domains": "Lean 用 Finset ℕ 表示有限集合，用闭区间 Finset.Icc 1 N 限制元素，用 ℕ 表示基数、端点、起点和指数，并用 ℝ 表示正系数及最终比较。",
+        "evidence": {
+          "audit_sha256": "5026892748c0f690780f2407ef68e312a38a130e6b36aed78b5b30f70cd1eb9e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0176c5ecb3d1450db7f85294f087195323bcc66aa8e7b25cf06b27336942b750"
+        },
+        "nonvacuity": "对每个 n ≥ 1，取从 1 到 3ⁿ⁻¹ 的前 n 个三的幂。两个二值三进制字相加和一个二值三进制字加倍都无进位。逐位相等迫使三个字相同，所以每个正整数规模都有可行端点。",
+        "preparer": "site-publication-1b29a76054f9e940d730c524142530a80de76d45",
+        "reviewer": "site-review-is8RtGuHufF-vJVSTg6Xesb7zGZPeh_TGRNeH3a8Rgo",
+        "source_sha256": "65a61113f015ff2f8013b49a462e46ef00cd3f4914ad24c75753edcdaec7fae7",
+        "target_digest": "802e714dded2504dd3cc05876c6c7a13fe78cb56d1b2ac934adcbc6b809971fe"
+      },
+      "source": {
+        "authors": [
+          "Paul Erdős",
+          "András Sárközy"
+        ],
+        "locator": "Discrete Mathematics 102 (1992), Section 3, as located by Costa, arXiv:2609.06303v2, page 1. The exact three-term subquestion is stated in Bloom’s Erdős Problems, Problem 817, and explicitly attributed to Erdős and Sárközy in Costa’s version 1, page 1. Original journal page and wording are unverified.",
+        "path": "README.md",
+        "prior_credit": "Paul Erdős and András Sárközy posed the problem with nonempty subset sums. Thomas F. Bloom’s index records the precise three-term question with the empty sum included. Simone Costa’s 2026 version 1, Corollary 1.2, answers that question negatively. His version 2, Theorem 1.1, gives a stronger upper bound for all sufficiently large sizes. Costa’s Zenodo deposit contains a Lean certificate for the qualitative negative answer.",
+        "revision": "1b29a76054f9e940d730c524142530a80de76d45",
+        "sha256": "65a61113f015ff2f8013b49a462e46ef00cd3f4914ad24c75753edcdaec7fae7"
+      },
+      "state": "ready",
+      "target_digest": "802e714dded2504dd3cc05876c6c7a13fe78cb56d1b2ac934adcbc6b809971fe"
     }
   }
 }
