@@ -236,7 +236,9 @@ def chainMatrix {n : ℕ} (q : Fin n → ℤ) : Matrix (Fin (n + 1)) (Fin n) ℤ
   · calc
       (chainShift n *ᵥ z) j.succ = ((1 : Matrix (Fin n) (Fin n) ℤ) *ᵥ z) j := by
         simp only [Matrix.mulVec_apply_eq_sum, chainShift_apply_succ]
-      _ = Fin.cons 0 z j.succ := by simp only [Matrix.one_mulVec, Fin.cons_succ]
+      _ = z j := congrFun (Matrix.one_mulVec z) j
+      _ = (Fin.cons (0 : ℤ) z : Fin (n + 1) → ℤ) j.succ := by
+        simp only [Fin.cons_succ]
 
 @[simp] theorem chainMatrix_mulVec {n : ℕ} (q z : Fin n → ℤ) :
     chainMatrix q *ᵥ z = Fin.snoc (fun i => q i * z i) 0 - Fin.cons 0 z := by
