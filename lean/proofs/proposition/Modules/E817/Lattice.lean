@@ -189,13 +189,30 @@ theorem chainWeights_scale (n : ℕ) (s : Fin n → ℤ) (t : ℤ) (i : Fin (n +
     · simp only [chainWeights, Fin.cons_succ, Fin.val_succ, ih, pow_succ]
       ring
 
-/-- A diagonal matrix with an extra zero row. -/
+/-- Append a zero row to a square matrix. -/
 def topMatrix {n : ℕ} {R : Type*} [Zero R] (A : Matrix (Fin n) (Fin n) R) :
-    Matrix (Fin (n + 1)) (Fin n) R := Fin.snoc A 0
+    Matrix (Fin (n + 1)) (Fin n) R :=
+  Matrix.of fun i j => Fin.snoc (α := fun _ => R) (fun k => A k j) 0 i
+
+private theorem topMatrix_apply_last {n : ℕ} {R : Type*} [Zero R]
+    (A : Matrix (Fin n) (Fin n) R) (j : Fin n) : topMatrix A (Fin.last n) j = 0 := by
+  simp only [topMatrix, Matrix.of_apply, Fin.snoc_last]
+
+private theorem topMatrix_apply_castSucc {n : ℕ} {R : Type*} [Zero R]
+    (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) : topMatrix A i.castSucc j = A i j := by
+  simp only [topMatrix, Matrix.of_apply, Fin.snoc_castSucc]
 
 /-- The shift with ones immediately below the diagonal. -/
 def chainShift (n : ℕ) : Matrix (Fin (n + 1)) (Fin n) ℤ :=
-  Fin.cons 0 (1 : Matrix (Fin n) (Fin n) ℤ)
+  Matrix.of fun i j =>
+    Fin.cons (α := fun _ => ℤ) 0 (fun k => (1 : Matrix (Fin n) (Fin n) ℤ) k j) i
+
+private theorem chainShift_apply_zero {n : ℕ} (j : Fin n) : chainShift n 0 j = 0 := by
+  simp only [chainShift, Matrix.of_apply, Fin.cons_zero]
+
+private theorem chainShift_apply_succ {n : ℕ} (i j : Fin n) :
+    chainShift n i.succ j = (1 : Matrix (Fin n) (Fin n) ℤ) i j := by
+  simp only [chainShift, Matrix.of_apply, Fin.cons_succ]
 
 /-- The bidiagonal primitive perturbation. -/
 def chainMatrix {n : ℕ} (q : Fin n → ℤ) : Matrix (Fin (n + 1)) (Fin n) ℤ :=
@@ -206,26 +223,20 @@ def chainMatrix {n : ℕ} (q : Fin n → ℤ) : Matrix (Fin (n + 1)) (Fin n) ℤ
     topMatrix A *ᵥ z = Fin.snoc (A *ᵥ z) 0 := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [topMatrix, Matrix.mulVec, dotProduct, Fin.snoc_last, Pi.zero_apply,
+  · simp only [Matrix.mulVec_apply_eq_sum, topMatrix_apply_last, Fin.snoc_last,
       zero_mul, Finset.sum_const_zero]
-  · simp only [topMatrix, Matrix.mulVec, dotProduct, Fin.snoc_castSucc]
+  · simp only [Matrix.mulVec_apply_eq_sum, topMatrix_apply_castSucc, Fin.snoc_castSucc]
 
 @[simp] theorem chainShift_mulVec (n : ℕ) (z : Fin n → ℤ) :
     chainShift n *ᵥ z = Fin.cons 0 z := by
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
-  · change dotProduct (chainShift n 0) z = 0
-    have hrow : chainShift n 0 = 0 := by
-      funext k
-      simp [chainShift]
-    rw [hrow]
-    simp [dotProduct]
-  · change dotProduct (chainShift n j.succ) z = z j
-    have hrow : chainShift n j.succ = (1 : Matrix (Fin n) (Fin n) ℤ) j := by
-      funext k
-      simp [chainShift]
-    rw [hrow]
-    exact congrFun (Matrix.one_mulVec z) j
+  · simp only [Matrix.mulVec_apply_eq_sum, chainShift_apply_zero, Fin.cons_zero,
+      zero_mul, Finset.sum_const_zero]
+  · calc
+      (chainShift n *ᵥ z) j.succ = ((1 : Matrix (Fin n) (Fin n) ℤ) *ᵥ z) j := by
+        simp only [Matrix.mulVec_apply_eq_sum, chainShift_apply_succ]
+      _ = Fin.cons 0 z j.succ := by simp only [Matrix.one_mulVec, Fin.cons_succ]
 
 @[simp] theorem chainMatrix_mulVec {n : ℕ} (q z : Fin n → ℤ) :
     chainMatrix q *ᵥ z = Fin.snoc (fun i => q i * z i) 0 - Fin.cons 0 z := by
@@ -254,11 +265,9 @@ theorem topDiagonal_apply_ne {n : ℕ} (q : Fin n → ℤ) (i : Fin (n + 1))
   revert hne
   refine Fin.lastCases ?_ (fun k hk => ?_) i
   · intro _
-    simp only [topMatrix, Fin.snoc_last]
-    exact Pi.zero_apply j
+    exact topMatrix_apply_last _ j
   · have hkj : k ≠ j := fun h => hk (congrArg Fin.castSucc h)
-    simp only [topMatrix, Fin.snoc_castSucc]
-    simp [Matrix.diagonal, hkj]
+    rw [topMatrix_apply_castSucc, Matrix.diagonal_apply_ne q hkj]
 
 /-- Deleting the first row leaves an upper triangular matrix with diagonal `-1`. -/
 theorem chainMatrix_tail_unit {n : ℕ} (q : Fin n → ℤ) :
@@ -276,12 +285,8 @@ theorem chainMatrix_tail_unit {n : ℕ} (q : Fin n → ℤ) :
     have hijne : i ≠ j := ne_of_gt hij
     have htop := topDiagonal_apply_ne q i.succ j hne
     change chainMatrix q i.succ j = 0
-    simp only [chainMatrix, Matrix.sub_apply]
-    rw [htop]
-    have hshift : chainShift n i.succ j = 0 := by
-      simp [chainShift, Matrix.one_apply, hijne]
-    rw [hshift]
-    simp
+    simp only [chainMatrix, Matrix.sub_apply, htop, chainShift_apply_succ,
+      Matrix.one_apply_ne hijne, sub_zero]
   have hdiag : ∀ i, T i i = -1 := by
     intro i
     have hne : i.succ ≠ i.castSucc := by
@@ -290,12 +295,8 @@ theorem chainMatrix_tail_unit {n : ℕ} (q : Fin n → ℤ) :
       simp at this
     have htop := topDiagonal_apply_ne q i.succ i hne
     change chainMatrix q i.succ i = -1
-    simp only [chainMatrix, Matrix.sub_apply]
-    rw [htop]
-    have hshift : chainShift n i.succ i = 1 := by
-      simp [chainShift, Matrix.one_apply]
-    rw [hshift]
-    norm_num
+    simp only [chainMatrix, Matrix.sub_apply, htop, chainShift_apply_succ,
+      Matrix.one_apply_eq, zero_sub]
   change IsUnit T.det
   rw [Matrix.det_of_upperTriangular htri]
   simp_rw [hdiag]
@@ -325,10 +326,20 @@ theorem chainMatrix_saturated {n : ℕ} (q : Fin n → ℤ) (c : Fin (n + 1) →
   exact Fin.cases hzero htail i
 
 
-/-- The zero-sum lift of a square matrix, obtained by appending minus its row sum. -/
+/-- Extend a square matrix by appending the negative sum of its rows. -/
 def zeroSumLift {n : ℕ} {R : Type*} [AddCommGroup R]
     (A : Matrix (Fin n) (Fin n) R) : Matrix (Fin (n + 1)) (Fin n) R :=
-  Fin.snoc A (fun j => -∑ i, A i j)
+  Matrix.of fun i j => Fin.snoc (α := fun _ => R) (fun k => A k j) (-∑ k, A k j) i
+
+private theorem zeroSumLift_apply_last {n : ℕ} {R : Type*} [AddCommGroup R]
+    (A : Matrix (Fin n) (Fin n) R) (j : Fin n) :
+    zeroSumLift A (Fin.last n) j = -∑ i, A i j := by
+  simp only [zeroSumLift, Matrix.of_apply, Fin.snoc_last]
+
+private theorem zeroSumLift_apply_castSucc {n : ℕ} {R : Type*} [AddCommGroup R]
+    (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
+    zeroSumLift A i.castSucc j = A i j := by
+  simp only [zeroSumLift, Matrix.of_apply, Fin.snoc_castSucc]
 
 /-- The integral shear whose last row is all ones. -/
 def snfShear {n : ℕ} {R : Type*} [Zero R] [One R]
@@ -345,10 +356,10 @@ theorem zeroSumLift_mulVec {n : ℕ} {R : Type*} [CommRing R]
     zeroSumLift A *ᵥ z = Fin.snoc (A *ᵥ z) (-∑ i, (A *ᵥ z) i) := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [zeroSumLift, Matrix.mulVec, dotProduct, Fin.snoc_last]
+  · simp only [Matrix.mulVec_apply_eq_sum, zeroSumLift_apply_last, Fin.snoc_last]
     simp_rw [neg_mul, Finset.sum_mul, Finset.sum_neg_distrib]
     exact congrArg Neg.neg (Finset.sum_comm)
-  · simp only [zeroSumLift, Matrix.mulVec, dotProduct, Fin.snoc_castSucc]
+  · simp only [Matrix.mulVec_apply_eq_sum, zeroSumLift_apply_castSucc, Fin.snoc_castSucc]
 
 theorem snfShear_mulVec {n : ℕ} {R : Type*} [CommRing R]
     (U : Matrix (Fin n) (Fin n) R) (c : Fin (n + 1) → R) :
@@ -407,15 +418,17 @@ theorem transferWeights_castSucc {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ)
     transferWeights U s t i.castSucc =
       (∑ j, U j i * chainWeights n (fun j => t * s j) j.castSucc) +
         chainWeights n (fun j => t * s j) (Fin.last n) := by
-  simp only [transferWeights, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-    Fin.sum_univ_castSucc, snfShear, Fin.snoc_castSucc, Fin.snoc_last, one_mul]
+  simp only [transferWeights, Matrix.mulVec_apply_eq_sum, Matrix.transpose_apply,
+    Fin.sum_univ_castSucc]
+  simp only [snfShear, Fin.snoc_castSucc, Fin.snoc_last, one_mul]
 
 theorem transferWeights_last {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ)
     (s : Fin n → ℤ) (t : ℤ) :
     transferWeights U s t (Fin.last n) =
       chainWeights n (fun j => t * s j) (Fin.last n) := by
-  simp only [transferWeights, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-    Fin.sum_univ_castSucc, snfShear, Fin.snoc_castSucc, Fin.snoc_last,
+  simp only [transferWeights, Matrix.mulVec_apply_eq_sum, Matrix.transpose_apply,
+    Fin.sum_univ_castSucc]
+  simp only [snfShear, Fin.snoc_castSucc, Fin.snoc_last,
     zero_mul, Finset.sum_const_zero, zero_add, one_mul]
 
 /-- Saturation is preserved by the integral shear. -/
@@ -439,9 +452,9 @@ theorem transferMatrix_affine {n : ℕ} (P A W : Matrix (Fin n) (Fin n) ℤ)
       t • topMatrix (Matrix.diagonal s) := by
     ext i j
     refine Fin.lastCases ?_ (fun k => ?_) i
-    · simp only [topMatrix, Fin.snoc_last, Matrix.smul_apply, Pi.zero_apply, smul_zero]
-    · simp only [topMatrix, Fin.snoc_castSucc, Matrix.smul_apply]
-      by_cases hkj : k = j <;> simp [Matrix.diagonal, hkj]
+    · simp only [Matrix.smul_apply, topMatrix_apply_last, smul_zero]
+    · simp only [Matrix.smul_apply, topMatrix_apply_castSucc]
+      by_cases hkj : k = j <;> simp [Matrix.diagonal_apply, hkj]
   rw [chainMatrix, Matrix.mul_sub, htop, Matrix.mul_smul,
     snfUnshear_mul_topMatrix, ← h]
 
@@ -501,9 +514,9 @@ theorem zeroSumLift_smul {n : ℕ} {R : Type*} [CommRing R]
     zeroSumLift (u • A) = u • zeroSumLift A := by
   ext i j
   refine Fin.lastCases ?_ (fun k => ?_) i
-  · simp only [zeroSumLift, Fin.snoc_last, Matrix.smul_apply, smul_eq_mul]
+  · simp only [Matrix.smul_apply, zeroSumLift_apply_last, smul_eq_mul]
     rw [← Finset.mul_sum, mul_neg]
-  · simp only [zeroSumLift, Fin.snoc_castSucc, Matrix.smul_apply]
+  · simp only [Matrix.smul_apply, zeroSumLift_apply_castSucc]
 
 /-- Zero-sum lifting commutes with ring maps. -/
 theorem zeroSumLift_map {n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
@@ -511,8 +524,8 @@ theorem zeroSumLift_map {n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
     (zeroSumLift A).map f = zeroSumLift (A.map f) := by
   ext i j
   refine Fin.lastCases ?_ (fun k => ?_) i
-  · simp only [Matrix.map_apply, zeroSumLift, Fin.snoc_last, map_neg, map_sum]
-  · simp only [Matrix.map_apply, zeroSumLift, Fin.snoc_castSucc]
+  · simp only [Matrix.map_apply, zeroSumLift_apply_last, map_neg, map_sum]
+  · simp only [Matrix.map_apply, zeroSumLift_apply_castSucc]
 
 /-- A saturated integer kernel inherits a relation gap from its admissible
 leading matrix and an additive perturbation buffer. -/
