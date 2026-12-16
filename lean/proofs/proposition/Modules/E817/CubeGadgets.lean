@@ -435,17 +435,21 @@ theorem gadgetMinor_det_mul_height {r : ℕ}
   have hcol (j : Fin (r + 1)) : ∑ i, H i j = if j = Fin.last r then h else 0 := by
     have hx := hsum (fun k => if k = j then 1 else 0)
     simpa [Matrix.mulVec, dotProduct, mul_ite, eq_comm] using hx
+  have hcol_apply (i j : Fin (r + 1)) :
+      (S * H) i j = (S *ᵥ (fun k : Fin (r + 1) => H k j)) i := by
+    rw [Matrix.mul_apply, Matrix.mulVec_apply_eq_sum]
   have htop (i : Fin r) (j : Fin (r + 1)) : (S * H) i.castSucc j = H i.castSucc j := by
-    dsimp [S, snfShear]
-    simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, Fin.snoc_castSucc,
-      Fin.snoc_last, zero_mul, add_zero]
-    change ((1 : Matrix (Fin r) (Fin r) ℚ) *ᵥ (fun k => H k.castSucc j)) i =
-      H i.castSucc j
+    rw [hcol_apply]
+    change (snfShear (1 : Matrix (Fin r) (Fin r) ℚ) *ᵥ
+      (fun k : Fin (r + 1) => H k j)) i.castSucc = H i.castSucc j
+    rw [snfShear_mulVec, Fin.snoc_castSucc]
     exact congrFun (Matrix.one_mulVec (fun k : Fin r => H k.castSucc j)) i
   have hlast (j : Fin (r + 1)) :
       (S * H) (Fin.last r) j = if j = Fin.last r then h else 0 := by
-    dsimp [S, snfShear]
-    simp only [Matrix.mul_apply, Fin.snoc_last, one_mul]
+    rw [hcol_apply]
+    change (snfShear (1 : Matrix (Fin r) (Fin r) ℚ) *ᵥ
+      (fun k : Fin (r + 1) => H k j)) (Fin.last r) = _
+    rw [snfShear_mulVec, Fin.snoc_last]
     exact hcol j
   have hminor : (S * H).submatrix Fin.castSucc Fin.castSucc =
       H.submatrix Fin.castSucc Fin.castSucc := by
