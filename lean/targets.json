@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261216-011746-6299-ErdosSarkozyThreeTermSubsetSumExponentialLowerBound",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "802e714dded2504dd3cc05876c6c7a13fe78cb56d1b2ac934adcbc6b809971fe",
+      "source": {
+        "revision": "8251f57b1cc1a8d5c7717a37b21a59f21bd3e90c",
+        "path": "README.md",
+        "sha256": "104e3c980662aeb7eb3112883554ea628387b0e3e346bb658e7ace3fa6535c07",
+        "authors": [
+          "Paul Erdős",
+          "András Sárközy"
+        ],
+        "locator": "Discrete Mathematics 102 (1992), Section 3, as located by Costa, arXiv:2609.06303v2, page 1. The exact three-term subquestion is stated in Bloom’s Erdős Problems, Problem 817, and explicitly attributed to Erdős and Sárközy in Costa’s version 1, page 1. Original journal page and wording are unverified.",
+        "prior_credit": "Paul Erdős and András Sárközy posed the problem with nonempty subset sums. Thomas F. Bloom’s index records the precise three-term question with the empty sum included. Simone Costa’s 2026 version 1, Corollary 1.2, answers that question negatively. His version 2, Theorem 1.1, gives a stronger upper bound for all sufficiently large sizes. Costa’s Zenodo deposit contains a Lean certificate for the qualitative negative answer."
+      },
+      "reading": {
+        "en": {
+          "statement": "For each positive integer $n$, let $g_3(n)$ be the least positive integer $N$ for which there is an $n$-element set $A\\subseteq\\{1,\\ldots,N\\}$ whose subset sums contain no nonconstant three-term arithmetic progression.\n\nIs there a single real constant $c>0$ and a positive integer $n_0$ such that\n$$\ng_3(n)\\ge c\\,3^n\n$$\nfor every integer $n\\ge n_0$?",
+          "title": "Does the Erdős–Sárközy threshold for avoiding three-term progressions in subset sums have a base-three exponential lower bound?",
+          "value": "The lower bound asks whether a fixed positive fraction of the elementary powers-of-three scale is unavoidable for every sufficiently large set size. The frozen proposition makes the uniformity of that constant explicit."
+        },
+        "zh": {
+          "statement": "对每个正整数 $n$，定义 $g_3(n)$ 为满足下列条件的最小正整数 $N$。存在一个 $n$ 元子集 $A\\subseteq\\{1,\\ldots,N\\}$，其子集和中没有非平凡的三项等差数列。\n\n是否存在一个统一的实常数 $c>0$ 和一个正整数 $n_0$，使每个整数 $n\\ge n_0$ 都满足\n$$\ng_3(n)\\ge c\\,3^n\n$$\n？",
+          "title": "埃尔德什—萨尔克齐问题中，子集和避开三项等差数列的最小区间上端是否有以三为底的指数下界？",
+          "value": "这个下界问的是，对所有充分大的集合规模，最小区间上端是否至少达到三的幂所给出尺度的固定正比例。冻结命题明确了常数必须统一选取。"
+        }
+      }
+    }
+  }
 }
